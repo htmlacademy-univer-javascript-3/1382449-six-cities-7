@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import OffersList from '../../components/offers-list/offers-list';
 import Map from '../../components/map/map';
-import { Offer } from '../../mocks/offers';
+import CitiesList from '../../components/cities-list/cities-list';
+import { cities } from '../../consts';
+import { RootState } from '../../store';
+import { changeCity } from '../../store/action';
 
-type MainProps = {
-  offers: Offer[];
-};
-
-export default function MainPage({offers}: MainProps) {
+export default function MainPage() {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
-  const amsterdamOffers = offers.filter((offer) => offer.city === 'Amsterdam');
+  const dispatch = useDispatch();
+  const { city, offers } = useSelector((state: RootState) => state);
+  const selectedCity = cities.find((item) => item.name === city)!;
+  const cityOffers = offers.filter((offer) => offer.city === city);
 
   return (
     <div className="page page--gray page--main">
@@ -46,45 +49,18 @@ export default function MainPage({offers}: MainProps) {
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
-            <ul className="locations__list tabs__list">
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Paris</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Cologne</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Brussels</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item tabs__item--active">
-                  <span>Amsterdam</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Hamburg</span>
-                </a>
-              </li>
-              <li className="locations__item">
-                <a className="locations__item-link tabs__item" href="#">
-                  <span>Dusseldorf</span>
-                </a>
-              </li>
-            </ul>
+            <CitiesList cities={cities} selectedCity={city} onCityChange={(name) => {
+              dispatch(changeCity(name));
+              setActiveOfferId(null);
+            }}
+            />
           </section>
         </div>
         <div className="cities">
           <div className="cities__places-container container">
             <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
-              <b className="places__found">{amsterdamOffers.length} places to stay in Amsterdam</b>
+              <b className="places__found">{cityOffers.length} places to stay in {city}</b>
               <form className="places__sorting" action="#" method="get">
                 <span className="places__sorting-caption">Sort by</span>
                 <span className="places__sorting-type" tabIndex={0}>
@@ -100,10 +76,10 @@ export default function MainPage({offers}: MainProps) {
                   <li className="places__option" tabIndex={0}>Top rated first</li>
                 </ul>
               </form>
-              <OffersList offers={amsterdamOffers} onActiveOfferChange={setActiveOfferId} />
+              <OffersList offers={cityOffers} onActiveOfferChange={setActiveOfferId} />
             </section>
             <div className="cities__right-section">
-              <Map offers={amsterdamOffers} activeOfferId={activeOfferId} latitude={52.370216} longitude={4.895168} zoom={12} />
+              <Map offers={cityOffers} activeOfferId={activeOfferId} latitude={selectedCity.latitude} longitude={selectedCity.longitude} zoom={12} />
             </div>
           </div>
         </div>
