@@ -1,24 +1,25 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import MainPage from '../pages/main-page/main-page';
 import LoginPage from '../pages/login-page/login-page';
 import FavouritesPage from '../pages/favourites-page/favourites-page';
 import OfferPage from '../pages/offer-page/offer-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/privtate-route';
-import { Offer } from '../mocks/offers';
 import { Review } from '../mocks/reviews';
+import { RootState } from '../store';
 
 type AppProps = {
-  offers: Offer[];
   reviews: Review[];
 };
 
-export default function App({ offers, reviews }: AppProps): JSX.Element {
+export default function App({ reviews }: AppProps): JSX.Element {
+  const offers = useSelector((state: RootState) => state.offers);
   return (
     <BrowserRouter>
       <Routes>
         <Route path='/'>
-          <Route index element={<MainPage offers={offers} />} />
+          <Route index element={<MainPage />} />
           <Route path='/login' element={<LoginPage />} />
           <Route path='/favourites' element={
             <PrivateRoute>
