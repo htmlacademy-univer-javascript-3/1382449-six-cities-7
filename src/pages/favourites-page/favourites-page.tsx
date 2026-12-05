@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import OffersList from '../../components/offers-list/offers-list';
-import { Offer } from '../../mocks/offers';
+import { Offer } from '../../types/offer';
 
 export default function FavouritesPage({ offers }: { offers: Offer[] }) {
   return (
@@ -38,10 +38,10 @@ export default function FavouritesPage({ offers }: { offers: Offer[] }) {
           <section className="favorites">
             <h1 className="favorites__title">Saved listing</h1>
             <ul className="favorites__list">
-              {[...new Set(offers.map((offer) => offer.city))].map((city) => (
+              {[...new Set(offers.map((offer) => offer.city.name))].map((city) => (
                 <li className="favorites__locations-items" key={city}>
                   <div className="favorites__locations locations locations--current"><div className="locations__item"><span className="locations__item-link">{city}</span></div></div>
-                  <OffersList offers={offers.filter((offer) => offer.city === city)} variant="favorites" />
+                  <OffersList offers={offers.filter((offer) => offer.city.name === city)} variant="favorites" />
                 </li>
               ))}
             </ul>
