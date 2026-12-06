@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { icon, layerGroup, Map as LeafletMap, marker, tileLayer } from 'leaflet';
+import { icon, layerGroup, Map as LeafletMap, Marker, marker, tileLayer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Offer } from '../../types/offer';
 
@@ -27,6 +27,7 @@ const activeIcon = icon({
 export default function Map({ offers, activeOfferId, latitude, longitude, zoom, variant = 'cities' }: MapProps): JSX.Element {
   const mapElement = useRef<HTMLElement | null>(null);
   const map = useRef<LeafletMap | null>(null);
+  const markersById = useRef(new globalThis.Map<string, Marker>());
 
   useEffect(() => {
     if (!mapElement.current) {
@@ -56,17 +57,26 @@ export default function Map({ offers, activeOfferId, latitude, longitude, zoom, 
     }
 
     const markers = layerGroup().addTo(map.current);
+    const markerLookup = markersById.current;
 
     offers.forEach((offer) => {
-      marker([offer.location.latitude, offer.location.longitude], {
-        icon: offer.id === activeOfferId ? activeIcon : defaultIcon,
+      const offerMarker = marker([offer.location.latitude, offer.location.longitude], {
+        icon: defaultIcon,
         title: offer.title,
       }).addTo(markers);
+      markerLookup.set(offer.id, offerMarker);
     });
 
     return () => {
       markers.remove();
+      markerLookup.clear();
     };
+  }, [offers, latitude, longitude, zoom]);
+
+  useEffect(() => {
+    markersById.current.forEach((offerMarker, id) => {
+      offerMarker.setIcon(id === activeOfferId ? activeIcon : defaultIcon);
+    });
   }, [offers, activeOfferId, latitude, longitude, zoom]);
 
   return <section className={`${variant}__map map`} ref={mapElement} />;

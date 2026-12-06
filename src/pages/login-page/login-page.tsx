@@ -7,7 +7,7 @@ import { login } from '../../store/api-actions';
 
 export default function LoginPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const status = useSelector((state: RootState) => state.authorizationStatus);
+  const status = useSelector((state: RootState) => state.auth.authorizationStatus);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
