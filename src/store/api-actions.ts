@@ -9,3 +9,24 @@ export const fetchOffers = createAsyncThunk<Offer[], undefined, { extra: AxiosIn
     return data;
   }
 );
+
+export type AuthInfo = { name: string; email: string; avatarUrl: string; isPro: boolean; token: string };
+
+export const checkAuth = createAsyncThunk<AuthInfo, undefined, { extra: AxiosInstance }>(
+  'auth/check', async (_arg, { extra: api }) => (await api.get<AuthInfo>('/login')).data
+);
+
+export const login = createAsyncThunk<AuthInfo, { email: string; password: string }, { extra: AxiosInstance }>(
+  'auth/login', async (credentials, { extra: api }) => {
+    const { data } = await api.post<AuthInfo>('/login', credentials);
+    localStorage.setItem('six-cities-token', data.token);
+    return data;
+  }
+);
+
+export const logout = createAsyncThunk<void, undefined, { extra: AxiosInstance }>(
+  'auth/logout', async (_arg, { extra: api }) => {
+    await api.delete('/logout');
+    localStorage.removeItem('six-cities-token');
+  }
+);

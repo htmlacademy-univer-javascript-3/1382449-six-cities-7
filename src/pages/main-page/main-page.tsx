@@ -6,14 +6,15 @@ import Map from '../../components/map/map';
 import CitiesList from '../../components/cities-list/cities-list';
 import SortingOptions, { SortingOption } from '../../components/sorting-options/sorting-options';
 import { cities } from '../../consts';
-import { RootState } from '../../store';
+import { AppDispatch, RootState } from '../../store';
+import { logout } from '../../store/api-actions';
 import { changeCity } from '../../store/action';
 
 export default function MainPage() {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingOption>('Popular');
-  const dispatch = useDispatch();
-  const { city, offers } = useSelector((state: RootState) => state);
+  const dispatch = useDispatch<AppDispatch>();
+  const { city, offers, authorizationStatus, user } = useSelector((state: RootState) => state);
   const selectedCity = cities.find((item) => item.name === city)!;
   const cityOffers = offers.filter((offer) => offer.city.name === city);
   const sortedOffers = [...cityOffers];
@@ -43,18 +44,20 @@ export default function MainPage() {
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item user">
-                  <Link className="header__nav-link header__nav-link--profile" to="/favourites">
-                    <div className="header__avatar-wrapper user__avatar-wrapper">
-                    </div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
+                  <Link className="header__nav-link header__nav-link--profile" to={authorizationStatus === 'auth' ? '/favourites' : '/login'}>
+                    <div className="header__avatar-wrapper user__avatar-wrapper"></div>
+                    <span className="header__user-name user__name">{authorizationStatus === 'auth' ? user?.email : 'Sign in'}</span>
                   </Link>
                 </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
+                {authorizationStatus === 'auth' && (
+                  <li className="header__nav-item">
+                    <button className="header__nav-link button" type="button" onClick={() => {
+                      dispatch(logout());
+                    }}
+                    >Sign out
+                    </button>
+                  </li>
+                )}
               </ul>
             </nav>
           </div>
