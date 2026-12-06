@@ -8,9 +8,12 @@ import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/privtate-route';
 import { RootState } from '../store';
 import Spinner from '../components/spinner/spinner';
+import { selectFavoriteOffers } from '../store/selectors';
 
 export default function App(): JSX.Element {
-  const { offers, isLoading, hasError, authorizationStatus } = useSelector((state: RootState) => state);
+  const { isLoading, hasError } = useSelector((state: RootState) => state.offers);
+  const authorizationStatus = useSelector((state: RootState) => state.auth.authorizationStatus);
+  const favoriteOffers = useSelector(selectFavoriteOffers);
 
   if (isLoading || authorizationStatus === 'unknown') {
     return <Spinner />;
@@ -27,7 +30,7 @@ export default function App(): JSX.Element {
           <Route path='/login' element={<LoginPage />} />
           <Route path='/favourites' element={
             <PrivateRoute>
-              <FavouritesPage offers={offers.filter((offer) => offer.isFavorite)} />
+              <FavouritesPage offers={favoriteOffers} />
             </PrivateRoute>
           }
           />

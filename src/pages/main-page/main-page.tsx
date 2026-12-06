@@ -1,35 +1,46 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import OffersList from '../../components/offers-list/offers-list';
 import Map from '../../components/map/map';
 import CitiesList from '../../components/cities-list/cities-list';
 import SortingOptions, { SortingOption } from '../../components/sorting-options/sorting-options';
-import { cities } from '../../consts';
+import { cities, CityName } from '../../consts';
 import { AppDispatch, RootState } from '../../store';
 import { logout } from '../../store/api-actions';
+import { selectCityOffers } from '../../store/selectors';
 import { changeCity } from '../../store/action';
 
 export default function MainPage() {
   const [activeOfferId, setActiveOfferId] = useState<string | null>(null);
   const [sorting, setSorting] = useState<SortingOption>('Popular');
   const dispatch = useDispatch<AppDispatch>();
-  const { city, offers, authorizationStatus, user } = useSelector((state: RootState) => state);
+  const city = useSelector((state: RootState) => state.city);
+  const { authorizationStatus, user } = useSelector((state: RootState) => state.auth);
+  const cityOffers = useSelector(selectCityOffers);
   const selectedCity = cities.find((item) => item.name === city)!;
-  const cityOffers = offers.filter((offer) => offer.city.name === city);
-  const sortedOffers = [...cityOffers];
+  const sortedOffers = useMemo(() => {
+    const result = [...cityOffers];
 
-  switch (sorting) {
-    case 'Price: low to high':
-      sortedOffers.sort((first, second) => first.price - second.price);
-      break;
-    case 'Price: high to low':
-      sortedOffers.sort((first, second) => second.price - first.price);
-      break;
-    case 'Top rated first':
-      sortedOffers.sort((first, second) => second.rating - first.rating);
-      break;
-  }
+    switch (sorting) {
+      case 'Price: low to high':
+        result.sort((first, second) => first.price - second.price);
+        break;
+      case 'Price: high to low':
+        result.sort((first, second) => second.price - first.price);
+        break;
+      case 'Top rated first':
+        result.sort((first, second) => second.rating - first.rating);
+        break;
+    }
+
+    return result;
+  }, [cityOffers, sorting]);
+
+  const handleCityChange = useCallback((name: CityName) => {
+    dispatch(changeCity(name));
+    setActiveOfferId(null);
+  }, [dispatch]);
 
   return (
     <div className="page page--gray page--main">
@@ -67,11 +78,7 @@ export default function MainPage() {
         <h1 className="visually-hidden">Cities</h1>
         <div className="tabs">
           <section className="locations container">
-            <CitiesList cities={cities} selectedCity={city} onCityChange={(name) => {
-              dispatch(changeCity(name));
-              setActiveOfferId(null);
-            }}
-            />
+            <CitiesList cities={cities} selectedCity={city} onCityChange={handleCityChange}/>
           </section>
         </div>
         <div className="cities">

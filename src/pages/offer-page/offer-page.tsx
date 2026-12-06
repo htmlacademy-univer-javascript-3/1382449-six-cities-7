@@ -18,7 +18,7 @@ export default function OfferPage() {
   const { id } = useParams();
   const currentId = useRef(id);
   currentId.current = id;
-  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
+  const authorizationStatus = useSelector((state: RootState) => state.auth.authorizationStatus);
   const [offer, setOffer] = useState<OfferDetails | null>(null);
   const [nearbyOffers, setNearbyOffers] = useState<Offer[]>([]);
   const [offerReviews, setOfferReviews] = useState<Review[]>([]);

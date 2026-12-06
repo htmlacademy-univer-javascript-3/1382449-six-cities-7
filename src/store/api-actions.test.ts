@@ -14,9 +14,9 @@ describe('fetchOffers', () => {
 
     await store.dispatch(fetchOffers());
 
-    expect(store.getState().offers).toEqual(offers);
-    expect(store.getState().isLoading).toBe(false);
-    expect(store.getState().hasError).toBe(false);
+    expect(store.getState().offers.offers).toEqual(offers);
+    expect(store.getState().offers.isLoading).toBe(false);
+    expect(store.getState().offers.hasError).toBe(false);
   });
 
   it('ends loading and reports an error when the request fails', async () => {
@@ -27,7 +27,7 @@ describe('fetchOffers', () => {
 
     await store.dispatch(fetchOffers());
 
-    expect(store.getState().isLoading).toBe(false);
-    expect(store.getState().hasError).toBe(true);
+    expect(store.getState().offers.isLoading).toBe(false);
+    expect(store.getState().offers.hasError).toBe(true);
   });
 });
