@@ -10,9 +10,9 @@ import { RootState } from '../store';
 import Spinner from '../components/spinner/spinner';
 
 export default function App(): JSX.Element {
-  const { offers, isLoading, hasError } = useSelector((state: RootState) => state);
+  const { offers, isLoading, hasError, authorizationStatus } = useSelector((state: RootState) => state);
 
-  if (isLoading) {
+  if (isLoading || authorizationStatus === 'unknown') {
     return <Spinner />;
   }
 

@@ -1,12 +1,14 @@
+import { useSelector } from 'react-redux';
 import { Navigate } from 'react-router-dom';
+import { RootState } from '../store';
+import Spinner from './spinner/spinner';
 
-type PrivateRouteProps = {
-  // isAuth: boolean;
-  children: JSX.Element;
-};
+type PrivateRouteProps = { children: JSX.Element };
 
 export default function PrivateRoute({ children }: PrivateRouteProps): JSX.Element {
-  const isAuth = false;
-
-  return isAuth ? children : <Navigate to="/login" />;
+  const status = useSelector((state: RootState) => state.authorizationStatus);
+  if (status === 'unknown') {
+    return <Spinner />;
+  }
+  return status === 'auth' ? children : <Navigate to="/login" replace />;
 }
