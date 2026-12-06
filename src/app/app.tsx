@@ -6,15 +6,19 @@ import FavouritesPage from '../pages/favourites-page/favourites-page';
 import OfferPage from '../pages/offer-page/offer-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/privtate-route';
-import { Review } from '../mocks/reviews';
 import { RootState } from '../store';
+import Spinner from '../components/spinner/spinner';
 
-type AppProps = {
-  reviews: Review[];
-};
+export default function App(): JSX.Element {
+  const { offers, isLoading, hasError } = useSelector((state: RootState) => state);
 
-export default function App({ reviews }: AppProps): JSX.Element {
-  const offers = useSelector((state: RootState) => state.offers);
+  if (isLoading) {
+    return <Spinner />;
+  }
+
+  if (hasError) {
+    return <p role="alert">Could not load offers. Please try again later.</p>;
+  }
   return (
     <BrowserRouter>
       <Routes>
@@ -27,7 +31,7 @@ export default function App({ reviews }: AppProps): JSX.Element {
             </PrivateRoute>
           }
           />
-          <Route path='/offer/:id' element={<OfferPage offers={offers} reviews={reviews} />} />
+          <Route path='/offer/:id' element={<OfferPage />} />
           <Route path='*' element={<NotFoundPage />} />
         </Route>
       </Routes>

@@ -1,4 +1,4 @@
-import { Review as ReviewData } from '../../mocks/reviews';
+import { Review as ReviewData } from '../../types/review';
 import Review from '../review/review';
 
 export default function ReviewsList({ reviews }: { reviews: ReviewData[] }): JSX.Element {

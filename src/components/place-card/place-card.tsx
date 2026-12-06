@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Offer } from '../../mocks/offers';
+import { Offer } from '../../types/offer';
 
 type PlaceCardProps = {
   offer: Offer;
@@ -14,7 +14,7 @@ export default function PlaceCard({ offer, variant = 'cities', onMouseEnter, onM
       {offer.isPremium && <div className="place-card__mark"><span>Premium</span></div>}
       <div className={`${variant}__image-wrapper place-card__image-wrapper`}>
         <Link to={`/offer/${offer.id}`}>
-          <img className="place-card__image" src={offer.image} width={variant === 'favorites' ? 150 : 260} height={variant === 'favorites' ? 110 : 200} alt={offer.title} />
+          <img className="place-card__image" src={offer.previewImage} width={variant === 'favorites' ? 150 : 260} height={variant === 'favorites' ? 110 : 200} alt={offer.title} />
         </Link>
       </div>
       <div className={`${variant === 'favorites' ? 'favorites__card-info ' : ''}place-card__info`}>

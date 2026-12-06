@@ -1,22 +1,60 @@
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { Link, useParams } from 'react-router-dom';
-import { Offer } from '../../mocks/offers';
-import { Review } from '../../mocks/reviews';
+import { Offer, OfferDetails } from '../../types/offer';
+import { createAPI } from '../../services/api';
+import Spinner from '../../components/spinner/spinner';
+import { Review } from '../../types/review';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import Map from '../../components/map/map';
 import ReviewForm from '../../components/review-form/review-form';
 import OffersList from '../../components/offers-list/offers-list';
 import NotFoundPage from '../not-found-page/not-found-page';
 
-export default function OfferPage({ offers, reviews }: { offers: Offer[]; reviews: Review[] }) {
-  const { id } = useParams();
-  const offer = offers.find((item) => item.id === id);
+const api = createAPI();
 
-  if (!offer) {
+export default function OfferPage() {
+  const { id } = useParams();
+  const [offer, setOffer] = useState<OfferDetails | null>(null);
+  const [nearbyOffers, setNearbyOffers] = useState<Offer[]>([]);
+  const [offerReviews, setOfferReviews] = useState<Review[]>([]);
+  const [status, setStatus] = useState<'loading' | 'success' | 'not-found' | 'error'>('loading');
+
+  useEffect(() => {
+    let isCurrent = true;
+    setStatus('loading');
+    Promise.all([
+      api.get<OfferDetails>(`/offers/${id}`),
+      api.get<Offer[]>(`/offers/${id}/nearby`),
+      api.get<Review[]>(`/comments/${id}`),
+    ]).then(([offerResponse, nearbyResponse, reviewsResponse]) => {
+      if (isCurrent) {
+        setOffer(offerResponse.data);
+        setNearbyOffers(nearbyResponse.data.slice(0, 3));
+        setOfferReviews(reviewsResponse.data);
+        setStatus('success');
+      }
+    }).catch((error: unknown) => {
+      if (isCurrent) {
+        setStatus(axios.isAxiosError(error) && error.response?.status === 404 ? 'not-found' : 'error');
+      }
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [id]);
+
+  if (status === 'loading') {
+    return <Spinner />;
+  }
+
+  if (status === 'not-found') {
     return <NotFoundPage />;
   }
 
-  const nearbyOffers = offers.filter((item) => item.id !== offer.id && item.city === offer.city).slice(0, 3);
-  const offerReviews = reviews.filter((review) => review.offerId === offer.id);
+  if (status === 'error' || !offer) {
+    return <p role="alert">Could not load offer. Please try again later.</p>;
+  }
 
   return (
     <div className="page">
@@ -52,9 +90,11 @@ export default function OfferPage({ offers, reviews }: { offers: Offer[]; review
         <section className="offer">
           <div className="offer__gallery-container container">
             <div className="offer__gallery">
-              <div className="offer__image-wrapper">
-                <img className="offer__image" src={offer.image} alt={offer.title} />
-              </div>
+              {offer.images.slice(0, 6).map((image) => (
+                <div className="offer__image-wrapper" key={image}>
+                  <img className="offer__image" src={image} alt={offer.title} />
+                </div>
+              ))}
             </div>
           </div>
           <div className="offer__container container">
@@ -96,50 +136,19 @@ export default function OfferPage({ offers, reviews }: { offers: Offer[]; review
               <div className="offer__inside">
                 <h2 className="offer__inside-title">What&apos;s inside</h2>
                 <ul className="offer__inside-list">
-                  <li className="offer__inside-item">
-                    Wi-Fi
-                  </li>
-                  <li className="offer__inside-item">
-                    Washing machine
-                  </li>
-                  <li className="offer__inside-item">
-                    Towels
-                  </li>
-                  <li className="offer__inside-item">
-                    Heating
-                  </li>
-                  <li className="offer__inside-item">
-                    Coffee machine
-                  </li>
-                  <li className="offer__inside-item">
-                    Baby seat
-                  </li>
-                  <li className="offer__inside-item">
-                    Kitchen
-                  </li>
-                  <li className="offer__inside-item">
-                    Dishwasher
-                  </li>
-                  <li className="offer__inside-item">
-                    Cabel TV
-                  </li>
-                  <li className="offer__inside-item">
-                    Fridge
-                  </li>
+                  {offer.goods.map((item) => <li className="offer__inside-item" key={item}>{item}</li>)}
                 </ul>
               </div>
               <div className="offer__host">
                 <h2 className="offer__host-title">Meet the host</h2>
                 <div className="offer__host-user user">
-                  <div className="offer__avatar-wrapper offer__avatar-wrapper--pro user__avatar-wrapper">
-                    <img className="offer__avatar user__avatar" src="/img/avatar-angelina.jpg" width="74" height="74" alt="Host avatar" />
+                  <div className={`offer__avatar-wrapper ${offer.host.isPro ? 'offer__avatar-wrapper--pro ' : ''}user__avatar-wrapper`}>
+                    <img className="offer__avatar user__avatar" src={offer.host.avatarUrl} width="74" height="74" alt="Host avatar" />
                   </div>
                   <span className="offer__user-name">
-                    Angelina
+                    {offer.host.name}
                   </span>
-                  <span className="offer__user-status">
-                    Pro
-                  </span>
+                  {offer.host.isPro && <span className="offer__user-status">Pro</span>}
                 </div>
                 <div className="offer__description"><p className="offer__text">{offer.description}</p></div>
               </div>
@@ -149,7 +158,7 @@ export default function OfferPage({ offers, reviews }: { offers: Offer[]; review
               </section>
             </div>
           </div>
-          <Map offers={nearbyOffers} activeOfferId={null} latitude={offer.location.latitude} longitude={offer.location.longitude} zoom={12} variant="offer" />
+          <Map offers={[...nearbyOffers, { ...offer, previewImage: offer.images[0] }]} activeOfferId={offer.id} latitude={offer.location.latitude} longitude={offer.location.longitude} zoom={12} variant="offer" />
         </section>
         <div className="container">
           <section className="near-places places">

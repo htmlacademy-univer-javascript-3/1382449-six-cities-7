@@ -15,7 +15,7 @@ export default function MainPage() {
   const dispatch = useDispatch();
   const { city, offers } = useSelector((state: RootState) => state);
   const selectedCity = cities.find((item) => item.name === city)!;
-  const cityOffers = offers.filter((offer) => offer.city === city);
+  const cityOffers = offers.filter((offer) => offer.city.name === city);
   const sortedOffers = [...cityOffers];
 
   switch (sorting) {
