@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
-import { Link, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { Offer, OfferDetails } from '../../types/offer';
 import { createAPI } from '../../services/api';
 import Spinner from '../../components/spinner/spinner';
@@ -9,12 +10,15 @@ import ReviewsList from '../../components/reviews-list/reviews-list';
 import Map from '../../components/map/map';
 import ReviewForm from '../../components/review-form/review-form';
 import OffersList from '../../components/offers-list/offers-list';
-import NotFoundPage from '../not-found-page/not-found-page';
+import { RootState } from '../../store';
 
 const api = createAPI();
 
 export default function OfferPage() {
   const { id } = useParams();
+  const currentId = useRef(id);
+  currentId.current = id;
+  const authorizationStatus = useSelector((state: RootState) => state.authorizationStatus);
   const [offer, setOffer] = useState<OfferDetails | null>(null);
   const [nearbyOffers, setNearbyOffers] = useState<Offer[]>([]);
   const [offerReviews, setOfferReviews] = useState<Review[]>([]);
@@ -23,11 +27,13 @@ export default function OfferPage() {
   useEffect(() => {
     let isCurrent = true;
     setStatus('loading');
-    Promise.all([
-      api.get<OfferDetails>(`/offers/${id}`),
-      api.get<Offer[]>(`/offers/${id}/nearby`),
-      api.get<Review[]>(`/comments/${id}`),
-    ]).then(([offerResponse, nearbyResponse, reviewsResponse]) => {
+    api.get<OfferDetails>(`/offers/${id}`).then(async (offerResponse) => {
+      const [nearbyResponse, reviewsResponse] = await Promise.all([
+        api.get<Offer[]>(`/offers/${id}/nearby`),
+        api.get<Review[]>(`/comments/${id}`),
+      ]);
+      return [offerResponse, nearbyResponse, reviewsResponse] as const;
+    }).then(([offerResponse, nearbyResponse, reviewsResponse]) => {
       if (isCurrent) {
         setOffer(offerResponse.data);
         setNearbyOffers(nearbyResponse.data.slice(0, 3));
@@ -49,12 +55,19 @@ export default function OfferPage() {
   }
 
   if (status === 'not-found') {
-    return <NotFoundPage />;
+    return <Navigate to="/404" replace />;
   }
 
   if (status === 'error' || !offer) {
     return <p role="alert">Could not load offer. Please try again later.</p>;
   }
+
+  const handleSubmitReview = async (comment: string, rating: number) => {
+    const { data } = await api.post<Review>(`/comments/${id}`, { comment, rating });
+    if (currentId.current === id) {
+      setOfferReviews((current) => [data, ...current]);
+    }
+  };
 
   return (
     <div className="page">
@@ -154,7 +167,7 @@ export default function OfferPage() {
               </div>
               <section className="offer__reviews reviews">
                 <ReviewsList reviews={offerReviews} />
-                <ReviewForm />
+                {authorizationStatus === 'auth' && id && <ReviewForm key={id} onSubmitReview={handleSubmitReview} />}
               </section>
             </div>
           </div>
