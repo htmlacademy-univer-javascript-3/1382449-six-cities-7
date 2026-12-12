@@ -1,8 +1,36 @@
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link } from 'react-router-dom';
 import OffersList from '../../components/offers-list/offers-list';
-import { Offer } from '../../types/offer';
+import { AppDispatch, RootState } from '../../store';
+import { fetchFavorites } from '../../store/api-actions';
+import HeaderNav from '../../components/header-nav/header-nav';
+import Spinner from '../../components/spinner/spinner';
 
-export default function FavouritesPage({ offers }: { offers: Offer[] }) {
+export default function FavouritesPage() {
+  const dispatch = useDispatch<AppDispatch>();
+  const { offers, isLoading, hasError } = useSelector((state: RootState) => state.favorites);
+
+  useEffect(() => {
+    dispatch(fetchFavorites());
+  }, [dispatch]);
+
+  if (isLoading) {
+    return <Spinner />;
+  }
+
+  if (hasError) {
+    return (
+      <p role="alert">
+        Could not load favorites.
+        <button type="button" onClick={() => {
+          dispatch(fetchFavorites());
+        }}
+        >Try again
+        </button>
+      </p>
+    );
+  }
   return (
     <div className="page">
       <header className="header">
@@ -13,30 +41,14 @@ export default function FavouritesPage({ offers }: { offers: Offer[] }) {
                 <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
               </Link>
             </div>
-            <nav className="header__nav">
-              <ul className="header__nav-list">
-                <li className="header__nav-item user">
-                  <a className="header__nav-link header__nav-link--profile" href="#">
-                    <div className="header__avatar-wrapper user__avatar-wrapper">
-                    </div>
-                    <span className="header__user-name user__name">Oliver.conner@gmail.com</span>
-                    <span className="header__favorite-count">3</span>
-                  </a>
-                </li>
-                <li className="header__nav-item">
-                  <a className="header__nav-link" href="#">
-                    <span className="header__signout">Sign out</span>
-                  </a>
-                </li>
-              </ul>
-            </nav>
+            <HeaderNav />
           </div>
         </div>
       </header>
       <main className="page__main page__main--favorites">
         <div className="page__favorites-container container">
           <section className="favorites">
-            <h1 className="favorites__title">Saved listing</h1>
+            {offers.length === 0 ? <div className="favorites__status-wrapper"><b className="favorites__status">Nothing yet saved.</b><p className="favorites__status-description">Save properties to see them here.</p></div> : <h1 className="favorites__title">Saved listing</h1>}
             <ul className="favorites__list">
               {[...new Set(offers.map((offer) => offer.city.name))].map((city) => (
                 <li className="favorites__locations-items" key={city}>
