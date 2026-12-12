@@ -1,19 +1,26 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import MainPage from '../pages/main-page/main-page';
 import LoginPage from '../pages/login-page/login-page';
 import FavouritesPage from '../pages/favourites-page/favourites-page';
 import OfferPage from '../pages/offer-page/offer-page';
 import NotFoundPage from '../pages/not-found-page/not-found-page';
 import PrivateRoute from '../components/privtate-route';
-import { RootState } from '../store';
+import { AppDispatch, RootState } from '../store';
 import Spinner from '../components/spinner/spinner';
-import { selectFavoriteOffers } from '../store/selectors';
+import { fetchFavorites } from '../store/api-actions';
 
 export default function App(): JSX.Element {
   const { isLoading, hasError } = useSelector((state: RootState) => state.offers);
   const authorizationStatus = useSelector((state: RootState) => state.auth.authorizationStatus);
-  const favoriteOffers = useSelector(selectFavoriteOffers);
+  const dispatch = useDispatch<AppDispatch>();
+
+  useEffect(() => {
+    if (authorizationStatus === 'auth') {
+      dispatch(fetchFavorites());
+    }
+  }, [authorizationStatus, dispatch]);
 
   if (isLoading || authorizationStatus === 'unknown') {
     return <Spinner />;
@@ -30,7 +37,7 @@ export default function App(): JSX.Element {
           <Route path='/login' element={<LoginPage />} />
           <Route path='/favourites' element={
             <PrivateRoute>
-              <FavouritesPage offers={favoriteOffers} />
+              <FavouritesPage />
             </PrivateRoute>
           }
           />
