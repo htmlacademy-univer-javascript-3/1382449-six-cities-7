@@ -62,4 +62,13 @@ describe('reducer', () => {
     state = reducer(state, logout.fulfilled(undefined, 'request', undefined));
     expect(state.favorites.offers).toEqual([]);
   });
+
+  it('does not replace a successful favorite change with an older list response', () => {
+    let state = reducer(undefined, fetchFavorites.pending('old', undefined));
+    state = reducer(state, changeFavorite.pending('toggle', { id: 'one', isFavorite: true }));
+    state = reducer(state, changeFavorite.fulfilled(favorite, 'toggle', { id: 'one', isFavorite: true }));
+    state = reducer(state, fetchFavorites.fulfilled([], 'old', undefined));
+    expect(state.favorites.offers).toEqual([favorite]);
+    expect(state.favorites.isLoading).toBe(false);
+  });
 });

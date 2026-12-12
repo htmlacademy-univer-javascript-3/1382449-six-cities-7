@@ -73,13 +73,14 @@ describe('simple components', () => {
 
   it('renders a standalone card and bookmark', () => {
     renderWithProviders(<><PlaceCard offer={testOffer} /><BookmarkButton id="two" isFavorite={false} variant="offer" /></>);
-    expect(screen.getByText('apartment')).toBeInTheDocument();
+    expect(screen.getByText('Apartment')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'To bookmarks' })).toHaveLength(2);
   });
 
   it('renders guest navigation, login and not found pages', () => {
     renderWithProviders(<><HeaderNav /><LoginPage /><NotFoundPage /></>);
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(3);
+    screen.getAllByRole('link', { name: 'Sign in' }).forEach((link) => expect(link).toHaveAttribute('href', '/login'));
     expect(screen.getByPlaceholderText('Email')).toHaveAttribute('type', 'email');
     expect(screen.getByPlaceholderText('Password')).toHaveAttribute('type', 'password');
     expect(screen.getByRole('heading', { name: '404' })).toBeInTheDocument();

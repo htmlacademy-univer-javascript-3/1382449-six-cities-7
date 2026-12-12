@@ -32,7 +32,7 @@ export default function FavouritesPage() {
     );
   }
   return (
-    <div className="page">
+    <div className={`page${offers.length === 0 ? ' page--favorites-empty' : ''}`}>
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -45,9 +45,9 @@ export default function FavouritesPage() {
           </div>
         </div>
       </header>
-      <main className="page__main page__main--favorites">
+      <main className={`page__main page__main--favorites${offers.length === 0 ? ' page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">
-          <section className="favorites">
+          <section className={`favorites${offers.length === 0 ? ' favorites--empty' : ''}`}>
             {offers.length === 0 ? <div className="favorites__status-wrapper"><b className="favorites__status">Nothing yet saved.</b><p className="favorites__status-description">Save properties to see them here.</p></div> : <h1 className="favorites__title">Saved listing</h1>}
             <ul className="favorites__list">
               {[...new Set(offers.map((offer) => offer.city.name))].map((city) => (

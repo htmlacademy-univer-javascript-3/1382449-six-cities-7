@@ -52,6 +52,17 @@ describe('pages', () => {
     localStorage.removeItem('six-cities-token');
   });
 
+  it('navigates from the login page to the randomly selected city', async () => {
+    const user = userEvent.setup();
+    const { store } = setup();
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    render(<Provider store={store}><MemoryRouter initialEntries={['/login']}><Routes><Route path="/login" element={<LoginPage />} /><Route path="/" element={<div>Home</div>} /></Routes></MemoryRouter></Provider>);
+    await user.click(screen.getByRole('link', { name: 'Amsterdam' }));
+    expect(store.getState().city).toBe('Amsterdam');
+    expect(screen.getByText('Home')).toBeInTheDocument();
+    random.mockRestore();
+  });
+
   it('loads the favorites page from the server', async () => {
     const { store, mock } = setup('auth');
     mock.onGet('/favorite').reply(200, [{ ...testOffer, isFavorite: true }]);
@@ -87,6 +98,9 @@ describe('pages', () => {
     });
     render(<Provider store={store}><MemoryRouter initialEntries={['/offer/one']}><Routes><Route path="/offer/:id" element={<OfferPage />} /></Routes></MemoryRouter></Provider>);
     expect(await screen.findByRole('heading', { name: 'Paris apartment' })).toBeInTheDocument();
+    expect(screen.getByText('1 Bedroom')).toBeInTheDocument();
+    expect(screen.getByText('Max 2 adults')).toBeInTheDocument();
+    expect(screen.getByText('Apartment')).toBeInTheDocument();
     expect(screen.getByText('A pleasant stay')).toBeInTheDocument();
     expect(screen.queryByLabelText('Your review')).not.toBeInTheDocument();
     expect(api.get).toHaveBeenCalledWith('/offers/one/nearby');

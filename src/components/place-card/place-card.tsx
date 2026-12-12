@@ -25,7 +25,7 @@ export default function PlaceCard({ offer, variant = 'cities', onMouseEnter, onM
         </div>
         <div className="place-card__rating rating"><div className="place-card__stars rating__stars"><span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span><span className="visually-hidden">Rating</span></div></div>
         <h2 className="place-card__name"><Link to={`/offer/${offer.id}`}>{offer.title}</Link></h2>
-        <p className="place-card__type">{offer.type}</p>
+        <p className="place-card__type">{offer.type.charAt(0).toUpperCase() + offer.type.slice(1)}</p>
       </div>
     </article>
   );

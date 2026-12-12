@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import MainPage from '../pages/main-page/main-page';
 import LoginPage from '../pages/login-page/login-page';
@@ -35,12 +35,13 @@ export default function App(): JSX.Element {
         <Route path='/'>
           <Route index element={<MainPage />} />
           <Route path='/login' element={<LoginPage />} />
-          <Route path='/favourites' element={
+          <Route path='/favorites' element={
             <PrivateRoute>
               <FavouritesPage />
             </PrivateRoute>
           }
           />
+          <Route path='/favourites' element={<Navigate to='/favorites' replace />} />
           <Route path='/offer/:id' element={<OfferPage />} />
           <Route path='*' element={<NotFoundPage />} />
         </Route>

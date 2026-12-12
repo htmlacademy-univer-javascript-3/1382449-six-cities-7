@@ -31,12 +31,18 @@ describe('application routes', () => {
   });
 
   it('renders the favorites page for an authorized user', () => {
-    renderRoute('/favourites', 'auth');
+    renderRoute('/favorites', 'auth');
     expect(screen.getByText('Favorites page')).toBeInTheDocument();
   });
 
-  it('redirects guests from favorites to login', () => {
+  it('redirects the old favorites URL to the specified route', () => {
     renderRoute('/favourites', 'no-auth');
+    expect(screen.getByText('Login page')).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/login');
+  });
+
+  it('redirects guests from favorites to login', () => {
+    renderRoute('/favorites', 'no-auth');
     expect(screen.getByText('Login page')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/login');
   });

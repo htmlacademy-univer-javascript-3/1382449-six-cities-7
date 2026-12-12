@@ -3,11 +3,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, Navigate } from 'react-router-dom';
 
 import { AppDispatch, RootState } from '../../store';
+import HeaderNav from '../../components/header-nav/header-nav';
+import { cities } from '../../consts';
+import { changeCity } from '../../store/action';
 import { login } from '../../store/api-actions';
 
 export default function LoginPage() {
   const dispatch = useDispatch<AppDispatch>();
   const status = useSelector((state: RootState) => state.auth.authorizationStatus);
+  const [randomCity] = useState(() => cities[Math.floor(Math.random() * cities.length)].name);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
@@ -26,6 +30,7 @@ export default function LoginPage() {
                 <img className="header__logo" src="img/logo.svg" alt="6 cities logo" width="81" height="41" />
               </Link>
             </div>
+            <HeaderNav />
           </div>
         </div>
       </header>
@@ -57,9 +62,12 @@ export default function LoginPage() {
           </section>
           <section className="locations locations--login locations--current">
             <div className="locations__item">
-              <a className="locations__item-link" href="#">
-                <span>Amsterdam</span>
-              </a>
+              <Link className="locations__item-link" to="/" onClick={() => {
+                dispatch(changeCity(randomCity));
+              }}
+              >
+                <span>{randomCity}</span>
+              </Link>
             </div>
           </section>
         </div>
