@@ -113,4 +113,14 @@ describe('component interactions', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not update favorites');
     expect(screen.getByRole('button', { name: 'To bookmarks' })).toBeInTheDocument();
   });
+
+  it('reports an error if signing out fails', async () => {
+    const user = userEvent.setup();
+    const { store, mock } = setup('auth');
+    mock.onDelete('/logout').reply(500);
+    render(<Provider store={store}><MemoryRouter><HeaderNav /></MemoryRouter></Provider>);
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not sign out');
+    expect(store.getState().auth.authorizationStatus).toBe('auth');
+  });
 });

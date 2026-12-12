@@ -63,6 +63,8 @@ const favorites = createReducer(initialFavorites, (builder) => {
         return;
       }
       state.pendingIds = state.pendingIds.filter((id) => id !== action.meta.arg.id);
+      state.requestId = null;
+      state.isLoading = false;
       state.offers = state.offers.filter((offer) => offer.id !== action.payload.id);
       if (action.payload.isFavorite) {
         state.offers.push(action.payload);
